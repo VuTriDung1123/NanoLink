@@ -52,7 +52,8 @@ if (empty($originalUrl) || !filter_var($originalUrl, FILTER_VALIDATE_URL)) {
 }
 
 // Hàm hỗ trợ tạo chuỗi ngẫu nhiên (Base62: chữ hoa, chữ thường, số)
-function generateShortCode($length = 6) {
+function generateShortCode($length = 6)
+{
     $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
     $randomString = '';
     for ($i = 0; $i < $length; $i++) {
@@ -103,7 +104,10 @@ try {
 
     // --- BẮT ĐẦU PHẦN TẠO QR CODE ---
     $finalCode = $customAlias ? $customAlias : $shortCode;
-    $shortUrl = "http://nanolink.local/" . $finalCode;
+    // Tự động nhận diện tên miền đang chạy (Localhost hay Web thật)
+    $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http";
+    $host = $_SERVER['HTTP_HOST']; // Sẽ ra 'nanolink.local' nếu chạy XAMPP
+    $shortUrl = $protocol . "://" . $host . "/" . $finalCode;
 
     // Tạo QR Code từ link rút gọn
     $qrResult = Builder::create()
@@ -126,7 +130,7 @@ try {
         INSERT INTO urls (original_url, short_code, custom_alias, qr_code_base64, expires_at) 
         VALUES (:original_url, :short_code, :custom_alias, :qr_code_base64, :expires_at)
     ");
-    
+
     $insertStmt->execute([
         'original_url'   => $originalUrl,
         'short_code'     => $shortCode,
@@ -151,7 +155,6 @@ try {
             "qr_code" => $qrCodeBase64 // Trả thẳng Base64 về cho Client
         ]
     ]);
-
 } catch (PDOException $e) {
     http_response_code(500); // Internal Server Error
     echo json_encode(["status" => "error", "message" => "Lỗi Database: " . $e->getMessage()]);
