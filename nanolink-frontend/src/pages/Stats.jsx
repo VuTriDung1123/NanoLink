@@ -54,7 +54,7 @@ export default function Stats() {
       }
 
       // 2. Cấu hình tự động đổi link API khi chạy Local hoặc Web
-      const API_URL = import.meta.env.VITE_API_URL || "http://nanolink.local";
+      const API_URL = import.meta.env.VITE_API_URL || "";
 
       const response = await axios.get(`${API_URL}/api/stats`, {
         params: { code: finalCode },

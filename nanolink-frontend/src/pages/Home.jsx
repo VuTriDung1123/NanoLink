@@ -1,6 +1,5 @@
 import { useState } from "react";
 import axios from "axios";
-import { QRCodeSVG } from "qrcode.react";
 import { Link } from "react-router-dom";
 
 export default function App() {
@@ -9,6 +8,8 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [password, setPassword] = useState("");
+  const [expiresInDays, setExpiresInDays] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,13 +21,12 @@ export default function App() {
       // Dùng URLSearchParams chuẩn form HTML, kết hợp trim() xóa khoảng trắng thừa
       const params = new URLSearchParams();
       params.append("original_url", originalUrl.trim());
+      if (customAlias) params.append("custom_alias", customAlias.trim());
+      if (password) params.append("password", password.trim());
+      if (expiresInDays) params.append("expires_in_days", expiresInDays);
 
-      if (customAlias) {
-        params.append("custom_alias", customAlias.trim());
-      }
-
-      // Gửi thẳng params đi với URL tự động
-      const API_URL = import.meta.env.VITE_API_URL || "http://nanolink.local";
+      // Gửi thẳng params đi với URL tự động (Sử dụng đường dẫn tương đối khi build chung host)
+      const API_URL = import.meta.env.VITE_API_URL || "";
       const response = await axios.post(`${API_URL}/api/shorten`, params);
 
       if (response.data.status === "success") {
@@ -73,7 +73,12 @@ export default function App() {
           <a href="#" className="hover:text-rose-500 transition-colors">
             Liên hệ
           </a>
-          <Link to="/stats">Thống kê</Link>
+          <Link to="/links" className="hover:text-rose-500 transition-colors">
+            Danh sách Link
+          </Link>
+          <Link to="/stats" className="hover:text-rose-500 transition-colors">
+            Thống kê
+          </Link>
         </nav>
         <button className="px-5 py-2 bg-white text-sakura-600 font-bold rounded-full shadow-sm hover:shadow-md border border-sakura-200 transition-all">
           Donate cho Dev
@@ -126,6 +131,37 @@ export default function App() {
                 />
               </div>
 
+              {/* Ô NHẬP MẬT KHẨU (VỪA THÊM) */}
+              <div className="flex items-center rounded-2xl border-2 border-sakura-100 overflow-hidden focus-within:border-sakura-400 focus-within:ring-4 focus-within:ring-sakura-50 transition-all bg-gray-50 focus-within:bg-white">
+                <span className="px-5 py-4 text-gray-400 font-medium border-r border-sakura-100">
+                  🔒
+                </span>
+                <input
+                  type="text"
+                  placeholder="Mật khẩu bảo vệ (Không bắt buộc)"
+                  className="w-full px-4 py-4 text-lg focus:outline-none text-gray-700 bg-transparent"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+
+              {/* Ô CHỌN THỜI GIAN HẾT HẠN */}
+              <div className="flex items-center rounded-2xl border-2 border-sakura-100 overflow-hidden focus-within:border-sakura-400 focus-within:ring-4 focus-within:ring-sakura-50 transition-all bg-gray-50 focus-within:bg-white">
+                <span className="px-5 py-4 text-gray-400 font-medium border-r border-sakura-100">
+                  ⏳
+                </span>
+                <select
+                  className="w-full px-4 py-4 text-lg focus:outline-none text-gray-700 bg-transparent appearance-none"
+                  value={expiresInDays}
+                  onChange={(e) => setExpiresInDays(e.target.value)}
+                >
+                  <option value="">Vĩnh viễn (Không bao giờ xóa)</option>
+                  <option value="1">1 Ngày</option>
+                  <option value="7">7 Ngày</option>
+                  <option value="30">30 Ngày</option>
+                </select>
+              </div>
+
               {error && (
                 <div className="text-rose-600 font-medium text-sm bg-rose-50 p-3 rounded-xl border border-rose-100 animate-[fadeIn_0.3s_ease-out]">
                   {error}
@@ -166,14 +202,16 @@ export default function App() {
                   </button>
                 </div>
 
-                {/* Render QR Code tự động bằng ReactJS (Dựa vào short_url) */}
+                {/* Render QR Code từ Backend trả về */}
                 <div className="flex justify-center mt-4">
                   <div className="p-2 bg-white rounded-xl shadow-sm border border-sakura-100">
-                    <QRCodeSVG
-                      value={result.short_url}
-                      size={128}
-                      fgColor="#db2777"
-                    />
+                    {result.qr_code ? (
+                      <img src={result.qr_code} alt="QR Code" className="w-32 h-32 object-contain" />
+                    ) : (
+                      <div className="w-32 h-32 flex items-center justify-center text-sm text-gray-400 text-center">
+                        Không có mã QR
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
