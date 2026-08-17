@@ -117,8 +117,10 @@ try {
             ->roundBlockSizeMode(RoundBlockSizeMode::Margin)
             ->build();
         $qrCodeBase64 = $result->getDataUri();
-    } catch (\Exception $e) {
-        // Fallback nếu không tạo được mã QR
+    } catch (\Throwable $e) {
+        // Fallback nếu không tạo được mã QR, ghi nhận lỗi
+        $qrCodeBase64 = null;
+        $qrError = $e->getMessage();
     }
 
     $insertStmt = $pdo->prepare("
@@ -141,7 +143,8 @@ try {
             "short_url" => $shortUrl, 
             "code" => $finalCode,
             "expires_at" => $expiresAt,
-            "qr_code" => $qrCodeBase64
+            "qr_code" => $qrCodeBase64,
+            "qr_error" => $qrError ?? null
         ]
     ]);
 } catch (PDOException $e) {

@@ -64,15 +64,15 @@ export default function App() {
           </h1>
         </div>
         <nav className="hidden md:flex gap-6 text-sakura-600 font-medium">
-          <a href="#" className="hover:text-rose-500 transition-colors">
+          <Link to="/pricing" className="hover:text-rose-500 transition-colors">
             Bảng giá (0đ)
-          </a>
-          <a href="#" className="hover:text-rose-500 transition-colors">
+          </Link>
+          <Link to="/api-docs" className="hover:text-rose-500 transition-colors">
             API API
-          </a>
-          <a href="#" className="hover:text-rose-500 transition-colors">
+          </Link>
+          <Link to="/contact" className="hover:text-rose-500 transition-colors">
             Liên hệ
-          </a>
+          </Link>
           <Link to="/links" className="hover:text-rose-500 transition-colors">
             Danh sách Link
           </Link>
@@ -203,16 +203,21 @@ export default function App() {
                 </div>
 
                 {/* Render QR Code từ Backend trả về */}
-                <div className="flex justify-center mt-4">
+                <div className="flex flex-col items-center justify-center mt-4">
                   <div className="p-2 bg-white rounded-xl shadow-sm border border-sakura-100">
                     {result.qr_code ? (
                       <img src={result.qr_code} alt="QR Code" className="w-32 h-32 object-contain" />
                     ) : (
                       <div className="w-32 h-32 flex items-center justify-center text-sm text-gray-400 text-center">
-                        Không có mã QR
+                        Lỗi tạo QR
                       </div>
                     )}
                   </div>
+                  {result.qr_error && (
+                    <p className="mt-2 text-xs text-rose-500 font-mono break-all max-w-full text-center px-4">
+                      Chi tiết lỗi QR: {result.qr_error}
+                    </p>
+                  )}
                 </div>
               </div>
             )}
